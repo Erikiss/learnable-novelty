@@ -32,7 +32,7 @@ from systems.eca import evolve_eca_np
 # Wolfram, *A New Kind of Science* (2002). Rule 25 is not classified there; it is
 # taken as class II following Vispoel et al., Physica D 432 (2022) 133074.
 WOLFRAM_CLASS = {
-    1: 2, 2: 2, 3: 2, 15: 2, 25: 2, 73: 2, 154: 2, 170: 2,
+    1: 2, 2: 2, 3: 2, 9: 2, 15: 2, 25: 2, 73: 2, 142: 2, 154: 2, 170: 2,
     22: 3, 30: 3, 45: 3, 105: 3, 150: 3,
     41: 4, 54: 4, 106: 4, 110: 4,
 }
@@ -237,7 +237,7 @@ def plot_combined(
     ax.set_ylim(top=top)
 
     # Class key on the right, one swatch per class present in the pool. Centered at
-    # S^phi ~ 75 so it sits in the empty band between the bars and the insets.
+    # S^phi ~ 52 so it sits low in the empty band, clear of the insets above.
     present = sorted({WOLFRAM_CLASS[r] for r in pool_rules if r in WOLFRAM_CLASS})
     handles = [
         Patch(facecolor=CLASS_COLOR[c], edgecolor="none", label=CLASS_LABEL[c])
@@ -250,7 +250,7 @@ def plot_combined(
         handles,
         [h.get_label() for h in handles],
         loc="center right",
-        bbox_to_anchor=(1.0, 75.0 / top),
+        bbox_to_anchor=(1.0, 52.0 / top),
         bbox_transform=ax.transAxes,
         fontsize=TICK_FONTSIZE,
         frameon=True,
