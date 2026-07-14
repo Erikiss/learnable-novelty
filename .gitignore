@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Datasets (downloaded on first run) and experiment outputs
+/data/
+/results/
+*.pt
+*.monitor.csv
+nohup.out

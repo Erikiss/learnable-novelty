@@ -1,0 +1,18 @@
+[project]
+name = "learnable-novelty"
+version = "0.1.0"
+description = "Code for the paper: Intelligence from Learnable Novelty"
+requires-python = ">=3.11"
+dependencies = [
+    "gymnasium-robotics>=1.4.2",
+    "gymnasium[box2d]>=1.2.3",
+    "imageio-ffmpeg>=0.6.0",
+    "matplotlib>=3.10.8",
+    "mujoco>=3.9.0",
+    "numpy>=2.4.4",
+    "scikit-learn>=1.8.0",
+    "stable-baselines3>=2.8.0",
+    "torch>=2.9,<2.11",
+    "torchvision>=0.25.0",
+    "umap-learn>=0.5.12",
+]
