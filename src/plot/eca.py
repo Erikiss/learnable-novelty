@@ -49,9 +49,17 @@ CLASS_LABEL = {
 
 
 def _class_color(rule: int) -> tuple:
-    """Bar color: the rule's Wolfram-class hue, at full saturation."""
-    base = CLASS_COLOR.get(WOLFRAM_CLASS.get(rule), pal.OUTLINE_VARIANT)
-    return mcolors.to_rgb(base)
+    """Bar color: the rule's Wolfram-class hue, at full saturation.
+
+    Fail fast: a rule missing from WOLFRAM_CLASS is a data gap, not a color to
+    paint grey. A silent fallback once shipped unclassified rules to the figure.
+    """
+    if rule not in WOLFRAM_CLASS:
+        raise KeyError(
+            f"ECA rule {rule} has no Wolfram class in WOLFRAM_CLASS; "
+            f"add it before plotting rather than letting it fall through to grey."
+        )
+    return mcolors.to_rgb(CLASS_COLOR[WOLFRAM_CLASS[rule]])
 
 
 @dataclass(frozen=True)
@@ -238,7 +246,7 @@ def plot_combined(
 
     # Class key on the right, one swatch per class present in the pool. Centered at
     # S^phi ~ 52 so it sits low in the empty band, clear of the insets above.
-    present = sorted({WOLFRAM_CLASS[r] for r in pool_rules if r in WOLFRAM_CLASS})
+    present = sorted({WOLFRAM_CLASS[r] for r in pool_rules})
     handles = [
         Patch(facecolor=CLASS_COLOR[c], edgecolor="none", label=CLASS_LABEL[c])
         for c in present
