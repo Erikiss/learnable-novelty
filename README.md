@@ -55,6 +55,18 @@ Appendix experiments:
 
 The estimator itself lives in `src/rc_epiplexity/` (reservoir feature maps, ridge readout, spectral score, online recursive least squares). The systems being scored or trained live in `src/systems/`, RL components in `src/rl/`, and all figure code in `src/plot/` (each plot module is directly runnable and regenerates its figures from saved outputs).
 
+## Exploratory extension: non-equilibrium CA memories
+
+An investigation of whether the learnable-novelty score transfers to the
+non-equilibrium cellular-automaton *memories* of Pajouheshgar et al.
+([arXiv:2508.15726](https://arxiv.org/abs/2508.15726)) — Toom's rule and its
+noisy `(p, η)` phase diagram — lives in
+[`docs/noneq_memory_investigation.md`](docs/noneq_memory_investigation.md). It
+adds a 2D reservoir (`RCEpiplexity2D`) and a probabilistic 2D spin CA
+(`src/systems/noneq_ca.py`), and reproduces the memory/trivial dichotomy while
+showing what `S^φ` measures on a memory (the activity of error-correction). Run
+`uv run python src/noneq_memory_epiplexity.py`.
+
 ## License
 
 Apache 2.0 with the Tufts Open Source License Rider v.1 (academic, non-commercial research use only). See [LICENSE](LICENSE).

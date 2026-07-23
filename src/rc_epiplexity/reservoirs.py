@@ -84,6 +84,70 @@ class RCEpiplexity1D(RCEpiplexity):
         return self.multioutput_epiplexity(features, target)
 
 
+class RCEpiplexity2D(RCEpiplexity):
+    """Circular 2D reservoir with one readout shared across lattice sites.
+
+    The 2D analogue of :class:`RCEpiplexity1D`, for scoring fields on an
+    ``H x W`` lattice such as the spins of a two-dimensional cellular automaton.
+    Inputs have shape ``(batch, input_channels, H, W)`` and targets have shape
+    ``(batch, target_channels, H, W)``; each target channel gets its own ridge
+    readout from the shared per-site reservoir features. The convolutions use
+    circular padding so the lattice stays periodic (matching the periodic
+    boundary conditions of the non-equilibrium memories of Pajouheshgar et al.,
+    arXiv:2508.15726), and ``PreActNorm`` holds the stack at the edge of chaos
+    exactly as in 1D -- the ``cnn2d`` criticality reservoir in
+    ``reservoir_criticality.py`` already exercises this in 2D.
+    """
+
+    def __init__(
+        self,
+        depth: int,
+        channels: int,
+        kernel_size: int,
+        input_channels: int = 1,
+        ridge_lambda: float = 0.1,
+        sigma_y: float = 1.0,
+        lambda_code: float = 1.0,
+        eps: float = 1e-8,
+        device: str | torch.device = "cpu",
+    ):
+        super().__init__(channels, ridge_lambda, sigma_y, lambda_code, eps, device)
+        self.channels = channels
+        layers = []
+
+        in_channels = input_channels
+        for layer_idx in range(depth):
+            is_last = layer_idx == depth - 1
+            current_kernel = 1 if is_last else kernel_size
+            padding = current_kernel // 2
+            layers.append(
+                nn.Conv2d(
+                    in_channels,
+                    channels,
+                    current_kernel,
+                    padding=padding,
+                    padding_mode="circular" if padding > 0 else "zeros",
+                    bias=True,
+                    device=self.device,
+                )
+            )
+            if not is_last:
+                layers.append(PreActNorm())
+                layers.append(nn.ELU())
+            in_channels = channels
+        self.phi = nn.Sequential(*layers)
+
+    def epiplexity(self, x: torch.Tensor, y: torch.Tensor) -> RCEpiplexityOutput:
+        # x.shape = (batch, input_channels, H, W); y.shape = (batch, target_channels, H, W)
+        self.eval()
+        h = self.phi(x)  # shape (batch, channels, H, W)
+        # One scalar target per (site, target channel) -> (batch * H * W, channels)
+        # features and a (batch * H * W, target_channels) target.
+        features = h.movedim(1, -1).reshape(-1, self.channels)
+        target = y.movedim(1, -1).reshape(-1, y.shape[1])
+        return self.multioutput_epiplexity(features, target)
+
+
 class RCEpiplexityMLP(RCEpiplexity):
     """MLP reservoir with one independent readout per output component.
 
